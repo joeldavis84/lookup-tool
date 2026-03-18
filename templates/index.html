@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Lookup Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        pre { background: #f8f9fa; padding: 15px; border-radius: 5px; max-height: 400px; overflow-y: auto; }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <h2 class="mb-4">Infrastructure Lookup Tool</h2>
+    
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#mac-tab">MAC OUI</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pci-tab">PCI ID</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#whois-tab">WHOIS</button></li>
+    </ul>
+
+    <div class="tab-content border border-top-0 p-4 bg-white">
+        <div class="tab-pane fade show active" id="mac-tab">
+            <div class="input-group mb-3">
+                <input type="text" id="mac-input" class="form-control" placeholder="52:54:00:CC:C8:A2">
+                <button class="btn btn-primary" onclick="doLookup('mac', 'mac-input', 'mac-result')">Lookup MAC</button>
+            </div>
+            <div id="mac-result" class="fw-bold text-success"></div>
+        </div>
+
+        <div class="tab-pane fade" id="pci-tab">
+            <div class="input-group mb-3">
+                <input type="text" id="pci-input" class="form-control" placeholder="10ec:8139 (Vendor:Device)">
+                <button class="btn btn-primary" onclick="doLookup('pci', 'pci-input', 'pci-result')">Lookup PCI</button>
+            </div>
+            <div id="pci-result" class="fw-bold text-success"></div>
+        </div>
+
+        <div class="tab-pane fade" id="whois-tab">
+            <div class="input-group mb-3">
+                <input type="text" id="whois-input" class="form-control" placeholder="google.com or 8.8.8.8">
+                <button class="btn btn-primary" onclick="doLookup('whois', 'whois-input', 'whois-result')">WHOIS</button>
+            </div>
+            <pre id="whois-result" class="text-muted">Results will appear here...</pre>
+        </div>
+    </div>
+</div>
+
+<script>
+async function doLookup(type, inputId, resultId) {
+    const query = document.getElementById(inputId).value;
+    const resultDiv = document.getElementById(resultId);
+    
+    if(!query) return;
+    resultDiv.innerHTML = "Searching...";
+
+    try {
+        const response = await fetch('/api/lookup', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ type, query })
+        });
+        const data = await response.json();
+        
+        if (type === 'whois') {
+            resultDiv.textContent = data.result;
+        } else {
+            resultDiv.innerHTML = "Vendor: " + data.result;
+        }
+    } catch (err) {
+        resultDiv.innerHTML = "Error: " + err;
+    }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

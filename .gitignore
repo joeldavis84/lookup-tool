@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cdo]
+
+# Environments
+venv/
+.venv/
+lookup-tool-venv/
+
+# Large Data Files
+data/*.csv
+data/*.ids
